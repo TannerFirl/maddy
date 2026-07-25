@@ -38,6 +38,15 @@ public:
    */
   void Parse(std::string& line) override
   {
+    // Cheap pre-check: the regex below can only ever match a line that
+    // contains "~~". Skipping the expensive backtracking regex (nested
+    // negative lookaheads) for the common case of no "~~" avoids a full-line
+    // regex scan without changing the result.
+    if (line.find("~~") == std::string::npos)
+    {
+      return;
+    }
+
     static std::regex re(
       R"((?!.*`.*|.*<code>.*)\~\~(?!.*`.*|.*<\/code>.*)([^\~]*)\~\~(?!.*`.*|.*<\/code>.*))"
     );

@@ -40,6 +40,15 @@ public:
    */
   void Parse(std::string& line) override
   {
+    // Cheap pre-check: the regex below can only ever match a line that
+    // contains a literal '_'. Skipping the expensive backtracking regex
+    // (nested negative lookaheads) for the common case of no '_' avoids a
+    // full-line regex scan without changing the result.
+    if (line.find('_') == std::string::npos)
+    {
+      return;
+    }
+
     static std::regex re(
       R"((?!.*`.*|.*<code>.*)_(?!.*`.*|.*<\/code>.*)([^_]*)_(?!.*`.*|.*<\/code>.*))"
     );

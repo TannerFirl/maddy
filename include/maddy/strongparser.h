@@ -40,6 +40,16 @@ public:
    */
   void Parse(std::string& line) override
   {
+    // Cheap pre-check: the regexes below can only ever match a line that
+    // contains "**" or "__". Skipping the expensive backtracking regex
+    // (nested negative lookaheads) for the common case where neither marker
+    // is present avoids two full-line regex scans without changing the
+    // result.
+    if (line.find("**") == std::string::npos && line.find("__") == std::string::npos)
+    {
+      return;
+    }
+
     static std::vector<std::regex> res{
       std::regex{
         R"((?!.*`.*|.*<code>.*)\*\*(?!.*`.*|.*<\/code>.*)([^\*\*]*)\*\*(?!.*`.*|.*<\/code>.*))"
